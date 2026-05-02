@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="description" content="Professional Wave Superposition and Fourier Series Virtual Lab — combine sine waves, observe interference, Fourier series, phasor diagrams, Lissajous figures, and more."/>
+<title>Wave Superposition &amp; Fourier Virtual Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ============================================================
+   1. RESET & ROOT VARIABLES
+   ============================================================ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0f14;--bg-panel:#16161f;--bg-card:#1e1e2e;--bg-card2:#252538;
+  --border:#2a2a3e;--border-hl:#3b82f640;
+  --text:#e8ecf4;--text2:#94a3b8;--text3:#64748b;
+  --w1:#7f77dd;--w2:#1d9e75;--w3:#ef9f27;--wR:#e24b4a;
+  --accent:#3b82f6;--cyan:#06b6d4;--purple:#a855f7;--green:#22c55e;--pink:#ec4899;
+  --osc-bg:#001a00;--osc-trace:#00ff88;
+  --r:10px;--r2:7px;
+  --tr:.22s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:13px}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 25% 20%,rgba(127,119,221,.06),transparent 55%),radial-gradient(ellipse at 75% 80%,rgba(29,158,117,.05),transparent 55%);pointer-events:none;z-index:0}
+
+/* ============================================================
+   2. SPLASH SCREEN
+   ============================================================ */
+#splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease,visibility .5s ease}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#splash h1{font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--w1),var(--cyan),var(--w2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+#splash p{color:var(--text3);font-size:.85rem;margin-top:.4rem}
+#splash .ver{color:var(--text3);font-size:.7rem;margin-top:1.2rem;letter-spacing:2px;text-transform:uppercase}
+.splash-bar{margin-top:1.5rem;width:180px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.splash-bar::after{content:'';display:block;width:60%;height:100%;background:linear-gradient(90deg,var(--w1),var(--cyan));border-radius:2px;animation:splashLoad .5s ease-out forwards}
+@keyframes splashLoad{from{width:0}to{width:100%}}
+
+/* ============================================================
+   3. HEADER
+   ============================================================ */
+header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:.65rem 1.2rem;background:var(--bg-panel);border-bottom:1px solid var(--border)}
+header .title{display:flex;align-items:center;gap:.5rem}
+header h1{font-size:1.15rem;font-weight:800;background:linear-gradient(135deg,var(--w1),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap}
+header .badge{font-size:.6rem;padding:2px 7px;border-radius:20px;background:rgba(59,130,246,.15);color:var(--accent);font-weight:600;letter-spacing:.5px}
+header .right{display:flex;align-items:center;gap:.8rem;font-size:.72rem;color:var(--text3)}
+header .kbd-hint{cursor:pointer;padding:2px 8px;border:1px solid var(--border);border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);transition:all var(--tr)}
+header .kbd-hint:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ============================================================
+   4. APP LAYOUT
+   ============================================================ */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:280px 1fr;gap:0;height:calc(100vh - 72px)}
+
+/* ============================================================
+   5. SIDEBAR & TABS
+   ============================================================ */
+.sidebar{background:var(--bg-panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.tab-bar{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.tab-btn{flex:1;padding:.55rem .3rem;text-align:center;font-size:.62rem;font-weight:600;color:var(--text3);background:transparent;border:none;cursor:pointer;transition:all var(--tr);letter-spacing:.3px;text-transform:uppercase;border-bottom:2px solid transparent;font-family:inherit}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(59,130,246,.06)}
+.tab-btn .ico{font-size:.9rem;display:block;margin-bottom:2px}
+.tab-body{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.tab-body::-webkit-scrollbar{width:4px}
+.tab-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.tab-content{display:none;padding:.7rem;animation:fadeTab .2s ease}
+.tab-content.active{display:block}
+@keyframes fadeTab{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Cards inside tabs */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:.75rem;margin-bottom:.6rem;transition:border-color var(--tr)}
+.card:hover{border-color:rgba(59,130,246,.25)}
+.card:last-child{margin-bottom:0}
+.card-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+.card-title .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.disabled-card{opacity:.3;pointer-events:none}
+
+/* Slider groups */
+.sg{margin-bottom:.5rem}
+.sg:last-child{margin-bottom:0}
+.sg-label{display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:var(--text2);margin-bottom:.2rem}
+.sg-label .v{font-weight:600;color:var(--text);background:rgba(255,255,255,.06);padding:1px 7px;border-radius:4px;font-variant-numeric:tabular-nums;font-family:'JetBrains Mono',monospace;font-size:.65rem}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;background:var(--border);border-radius:3px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--bg-card);box-shadow:0 0 6px rgba(59,130,246,.4);cursor:grab;transition:transform var(--tr)}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--bg-card);cursor:grab}
+.w1s input[type=range]::-webkit-slider-thumb{background:var(--w1);box-shadow:0 0 6px rgba(127,119,221,.5)}
+.w2s input[type=range]::-webkit-slider-thumb{background:var(--w2);box-shadow:0 0 6px rgba(29,158,117,.5)}
+.w3s input[type=range]::-webkit-slider-thumb{background:var(--w3);box-shadow:0 0 6px rgba(239,159,39,.5)}
+.w1s input[type=range]::-moz-range-thumb{background:var(--w1)}
+.w2s input[type=range]::-moz-range-thumb{background:var(--w2)}
+.w3s input[type=range]::-moz-range-thumb{background:var(--w3)}
+
+/* Buttons */
+.btn-row{display:flex;gap:.4rem;flex-wrap:wrap}
+.btn{flex:1;min-width:60px;padding:.45rem .5rem;border:1px solid var(--border);border-radius:var(--r2);background:var(--bg-card);color:var(--text);font-family:inherit;font-size:.68rem;font-weight:600;cursor:pointer;transition:all var(--tr);display:flex;align-items:center;justify-content:center;gap:.3rem;white-space:nowrap}
+.btn:hover{border-color:var(--accent);background:var(--bg-card2)}
+.btn-p{background:linear-gradient(135deg,var(--accent),var(--purple));border-color:transparent;color:#fff}
+.btn-p:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 14px rgba(59,130,246,.3)}
+.btn-d{border-color:var(--wR);color:var(--wR)}
+.btn-d:hover{background:rgba(226,75,74,.1)}
+.btn-a{border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,.1)}
+
+/* Toggles */
+.trow{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0}
+.trow label{font-size:.7rem;color:var(--text2);cursor:pointer}
+.tog{position:relative;width:36px;height:20px;-webkit-appearance:none;appearance:none;background:var(--border);border-radius:10px;cursor:pointer;transition:background var(--tr);outline:none;border:none;flex-shrink:0}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;background:var(--text3);border-radius:50%;transition:all var(--tr)}
+.tog:checked{background:var(--accent)}
+.tog:checked::after{left:19px;background:#fff}
+
+/* Select */
+select{width:100%;padding:.4rem .6rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);font-family:inherit;font-size:.7rem;cursor:pointer;outline:none;transition:border-color var(--tr)}
+select:focus{border-color:var(--accent)}
+
+/* Presets */
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.pbtn{padding:.4rem;border:1px solid var(--border);border-radius:var(--r2);background:var(--bg);color:var(--text3);font-family:inherit;font-size:.65rem;font-weight:500;cursor:pointer;transition:all var(--tr);text-align:center}
+.pbtn:hover{border-color:var(--purple);color:var(--purple);background:rgba(168,85,247,.06)}
+
+/* Mode buttons in Modes tab */
+.mode-btn{width:100%;padding:.5rem .65rem;margin-bottom:.35rem;border:1px solid var(--border);border-radius:var(--r2);background:var(--bg-card);color:var(--text2);font-family:inherit;font-size:.7rem;font-weight:500;cursor:pointer;transition:all var(--tr);text-align:left;display:flex;align-items:center;gap:.5rem}
+.mode-btn:last-child{margin-bottom:0}
+.mode-btn:hover{border-color:var(--accent);color:var(--text)}
+.mode-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,.08)}
+.mode-btn .mi{font-size:1rem}
+
+/* ============================================================
+   6. MAIN CANVAS AREA
+   ============================================================ */
+.main{flex:1;overflow-y:auto;padding:.6rem;display:flex;flex-direction:column;gap:.5rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.main::-webkit-scrollbar{width:5px}
+.main::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* Equation bar */
+.eq-bar{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:.5rem .8rem;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--cyan);overflow-x:auto;white-space:nowrap;flex-shrink:0;scrollbar-width:thin}
+.eq-bar::-webkit-scrollbar{height:3px}
+.eq-bar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* Canvas panels */
+.cpanel{background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:border-color var(--tr);flex-shrink:0}
+.cpanel:hover{border-color:rgba(59,130,246,.2)}
+.cpanel-head{display:flex;justify-content:space-between;align-items:center;padding:.45rem .7rem;cursor:pointer;user-select:none;background:var(--bg-card);border-bottom:1px solid var(--border)}
+.cpanel-head h2{font-size:.7rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.cpanel-head .legend{display:flex;gap:.6rem;font-size:.6rem}
+.legend-i{display:flex;align-items:center;gap:.25rem;color:var(--text3)}
+.legend-sw{width:10px;height:3px;border-radius:2px}
+.cpanel-head .collapse-icon{color:var(--text3);font-size:.7rem;transition:transform var(--tr)}
+.cpanel.collapsed .collapse-icon{transform:rotate(-90deg)}
+.cpanel-body{overflow:hidden;transition:max-height .35s ease,opacity .25s ease}
+.cpanel:not(.collapsed) .cpanel-body{height:240px;max-height:500px}
+.cpanel.collapsed .cpanel-body{max-height:0!important;height:0;opacity:0}
+.cpanel-body canvas{display:block;width:100%;height:100%;border-radius:0}
+
+/* Panel row for side-by-side */
+.cpanel-row{display:flex;gap:.5rem;flex-shrink:0}
+.cpanel-row .cpanel{flex:1;min-width:0}
+
+
+/* ============================================================
+   7. STATUS BAR
+   ============================================================ */
+.status-bar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:.3rem 1rem;background:var(--bg-panel);border-top:1px solid var(--border);font-size:.62rem;color:var(--text3);font-family:'JetBrains Mono',monospace;height:26px;flex-shrink:0}
+.status-bar .mode-tag{padding:1px 6px;border-radius:3px;background:rgba(59,130,246,.1);color:var(--accent);font-weight:600}
+
+/* ============================================================
+   8. KEYBOARD OVERLAY
+   ============================================================ */
+#kb-overlay{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}
+#kb-overlay.show{display:flex}
+.kb-box{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem 2rem;max-width:480px;width:90%}
+.kb-box h2{font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--text)}
+.kb-grid{display:grid;grid-template-columns:auto 1fr;gap:.3rem .8rem}
+.kb-key{font-family:'JetBrains Mono',monospace;font-size:.7rem;padding:2px 8px;background:var(--bg);border:1px solid var(--border);border-radius:4px;text-align:center;color:var(--accent);font-weight:600}
+.kb-desc{font-size:.72rem;color:var(--text2);display:flex;align-items:center}
+.kb-close{margin-top:1rem;text-align:right}
+.kb-close button{background:var(--bg);border:1px solid var(--border);color:var(--text2);padding:.35rem 1rem;border-radius:var(--r2);font-family:inherit;font-size:.7rem;cursor:pointer;transition:all var(--tr)}
+.kb-close button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ============================================================
+   9. TOOLTIP
+   ============================================================ */
+#tooltip{position:fixed;z-index:8000;padding:3px 10px;background:rgba(22,22,31,.92);border:1px solid var(--border);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .12s;backdrop-filter:blur(4px)}
+#tooltip.show{opacity:1}
+
+/* ============================================================
+   10. INTERFERENCE FULLSCREEN PANEL
+   ============================================================ */
+#interference-panel{display:none;position:absolute;inset:0;z-index:50;background:var(--bg);flex-direction:column}
+#interference-panel.show{display:flex}
+#interference-panel .if-head{display:flex;align-items:center;justify-content:space-between;padding:.6rem 1rem;background:var(--bg-panel);border-bottom:1px solid var(--border)}
+#interference-panel .if-head h2{font-size:.85rem;font-weight:700;color:var(--text)}
+#interference-panel canvas{flex:1;display:block;width:100%}
+.if-controls{display:flex;gap:1.2rem;align-items:center;padding:.5rem 1rem;background:var(--bg-panel);border-bottom:1px solid var(--border);font-size:.7rem;color:var(--text2)}
+.if-controls label{display:flex;align-items:center;gap:.4rem}
+.if-controls input[type=range]{width:100px}
+.if-controls .v{font-family:'JetBrains Mono',monospace;color:var(--text);font-weight:600;min-width:24px;text-align:right}
+
+
+/* ============================================================
+   12. INFORMATION TAB STYLES
+   ============================================================ */
+
+/* ── Info Tab Container ── */
+.info-scroll{padding:.5rem .6rem .8rem;}
+
+/* ── Accordion Sections ── */
+.info-accordion{margin-bottom:.5rem;border:1px solid var(--border);border-radius:var(--r);background:var(--bg-card);overflow:hidden;transition:border-color var(--tr)}
+.info-accordion:hover{border-color:rgba(59,130,246,.25)}
+.info-accordion:last-child{margin-bottom:0}
+
+.accordion-header{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.6rem .75rem;cursor:pointer;user-select:none;
+  background:var(--bg-card);transition:background var(--tr);
+}
+.accordion-header:hover{background:var(--bg-card2)}
+.accordion-header .acc-icon{
+  width:28px;height:28px;display:grid;place-items:center;
+  border-radius:8px;font-size:.85rem;flex-shrink:0;
+  border:1px solid rgba(59,130,246,.2);
+  background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(168,85,247,.08));
+}
+.accordion-header h3{flex:1;font-size:.72rem;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.5px}
+.accordion-header .acc-chevron{
+  font-size:.6rem;color:var(--text3);transition:transform .25s ease;
+}
+.info-accordion.open .acc-chevron{transform:rotate(180deg)}
+
+.accordion-body{
+  max-height:0;overflow:hidden;transition:max-height .35s ease,padding .25s ease;
+  padding:0 .75rem;
+}
+.info-accordion.open .accordion-body{
+  max-height:1200px;padding:.1rem .75rem .65rem;
+}
+
+/* ── Info Content Typography ── */
+.info-p{font-size:.7rem;color:var(--text2);line-height:1.65;margin-bottom:.4rem}
+.info-p:last-child{margin-bottom:0}
+.info-p strong{color:var(--text);font-weight:600}
+.info-p em{color:var(--cyan);font-style:normal;font-weight:500}
+
+/* ── Formula Blocks ── */
+.info-formula{
+  display:block;margin:.4rem 0;
+  padding:.4rem .65rem;
+  background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.12);
+  border-radius:var(--r2);border-left:3px solid var(--accent);
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;
+  color:var(--cyan);line-height:1.5;
+}
+
+/* ── Application Pill Tags ── */
+.info-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.35rem}
+.info-tag{
+  padding:2px 9px;border-radius:999px;font-size:.58rem;font-weight:600;
+  border:1px solid var(--border);color:var(--text3);
+  background:rgba(255,255,255,.02);transition:all var(--tr);
+}
+.info-tag:hover{border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,.06)}
+.info-tag.t-cyan{border-color:rgba(6,182,212,.3);color:var(--cyan)}
+.info-tag.t-purple{border-color:rgba(168,85,247,.3);color:var(--purple)}
+.info-tag.t-green{border-color:rgba(34,197,94,.3);color:var(--green)}
+.info-tag.t-pink{border-color:rgba(236,72,153,.3);color:var(--pink)}
+
+/* ── Feature Cards Grid ── */
+.info-features{display:grid;grid-template-columns:1fr;gap:.4rem;margin-top:.3rem}
+.info-fcard{
+  padding:.5rem .6rem;border:1px solid var(--border);
+  border-radius:var(--r2);background:var(--bg);
+  transition:all var(--tr);position:relative;overflow:hidden;
+}
+.info-fcard:hover{border-color:rgba(59,130,246,.3);transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.info-fcard::before{
+  content:'';position:absolute;top:0;left:0;width:3px;height:100%;
+  background:var(--accent);opacity:0;transition:opacity var(--tr);
+}
+.info-fcard:hover::before{opacity:1}
+.info-fcard .fcard-head{display:flex;align-items:center;gap:.35rem;margin-bottom:.25rem}
+.info-fcard .fcard-icon{font-size:.8rem}
+.info-fcard .fcard-title{font-size:.68rem;font-weight:700;color:var(--text)}
+.info-fcard .fcard-desc{font-size:.62rem;color:var(--text3);line-height:1.5}
+
+/* ── Step-by-Step Guide ── */
+.info-steps{counter-reset:step;margin-top:.3rem}
+.info-step{
+  display:flex;align-items:flex-start;gap:.5rem;
+  padding:.35rem 0;border-bottom:1px solid rgba(255,255,255,.03);
+  counter-increment:step;
+}
+.info-step:last-child{border-bottom:none}
+.info-step::before{
+  content:counter(step);flex-shrink:0;
+  width:22px;height:22px;display:grid;place-items:center;
+  border-radius:50%;font-size:.6rem;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  color:#fff;
+}
+.info-step p{font-size:.66rem;color:var(--text2);line-height:1.5;padding-top:2px}
+
+/* ── Highlight Box ── */
+.info-highlight{
+  margin:.4rem 0;padding:.5rem .65rem;
+  background:linear-gradient(135deg,rgba(59,130,246,.06),rgba(168,85,247,.04));
+  border:1px solid rgba(59,130,246,.15);border-radius:var(--r2);
+}
+.info-highlight p{font-size:.66rem;color:var(--text2);line-height:1.6}
+.info-highlight strong{color:var(--accent)}
+
+/* ── Interference Visual Blocks ── */
+.interf-grid{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin:.35rem 0}
+.interf-box{
+  padding:.35rem .5rem;border-radius:var(--r2);text-align:center;
+  font-size:.62rem;font-weight:600;
+}
+.interf-box.constructive{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:var(--green)}
+.interf-box.destructive{background:rgba(226,75,74,.1);border:1px solid rgba(226,75,74,.2);color:#e24b4a}
+
+/* ============================================================
+   13. RESPONSIVE
+   ============================================================ */
+@media(max-width:768px){
+  .app{grid-template-columns:1fr;height:auto}
+  .sidebar{max-height:420px;border-right:none;border-bottom:1px solid var(--border)}
+  .cpanel-row{flex-direction:column}
+  .main{min-height:60vh}
+  .tab-btn{font-size:.55rem;padding:.45rem .2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== SPLASH ===================== -->
+<div id="splash">
+  <h1>🌊 Wave Lab</h1>
+  <p>Superposition &amp; Fourier Series Virtual Laboratory</p>
+  <div class="splash-bar"></div>
+  <span class="ver">v2.0 · Professional Edition</span>
+</div>
+
+<!-- ===================== HEADER ===================== -->
+<header>
+  <div class="title">
+    <h1>🌊 Wave Superposition &amp; Fourier Lab</h1>
+    <span class="badge">PRO</span>
+  </div>
+  <div class="right">
+    <span id="fps-display">0 FPS</span>
+    <span>·</span>
+    <span id="time-display">t = 0.00s</span>
+    <span class="kbd-hint" id="kbd-btn" title="Keyboard Shortcuts">? Keys</span>
+  </div>
+</header>
+
+<!-- ===================== APP ===================== -->
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="waves"><span class="ico">〜</span>Waves</button>
+      <button class="tab-btn" data-tab="fourier"><span class="ico">∑</span>Fourier</button>
+      <button class="tab-btn" data-tab="modes"><span class="ico">◉</span>Modes</button>
+      <button class="tab-btn" data-tab="audio"><span class="ico">♫</span>Audio</button>
+      <button class="tab-btn" data-tab="export"><span class="ico">⤓</span>Export</button>
+      <button class="tab-btn" data-tab="info"><span class="ico">ℹ</span>Info</button>
+    </div>
+    <div class="tab-body">
+
+      <!-- TAB: Waves -->
+      <div class="tab-content active" data-tab="waves">
+        <!-- Wave 1 -->
+        <div class="card" id="wc1">
+          <div class="card-title"><span class="dot" style="background:var(--w1)"></span>Wave 1</div>
+          <div class="sg w1s"><div class="sg-label">Amplitude <span class="v" id="a1v">50</span></div><input type="range" id="a1" min="0" max="100" value="50"></div>
+          <div class="sg w1s"><div class="sg-label">Frequency <span class="v" id="f1v">1</span></div><input type="range" id="f1" min="1" max="10" value="1"></div>
+          <div class="sg w1s"><div class="sg-label">Phase <span class="v" id="p1v">0.00</span></div><input type="range" id="p1" min="0" max="628" value="0"></div>
+          <div class="trow"><label for="s1">Show</label><input type="checkbox" class="tog" id="s1" checked></div>
+        </div>
+        <!-- Wave 2 -->
+        <div class="card" id="wc2">
+          <div class="card-title"><span class="dot" style="background:var(--w2)"></span>Wave 2</div>
+          <div class="sg w2s"><div class="sg-label">Amplitude <span class="v" id="a2v">30</span></div><input type="range" id="a2" min="0" max="100" value="30"></div>
+          <div class="sg w2s"><div class="sg-label">Frequency <span class="v" id="f2v">2</span></div><input type="range" id="f2" min="1" max="10" value="2"></div>
+          <div class="sg w2s"><div class="sg-label">Phase <span class="v" id="p2v">0.00</span></div><input type="range" id="p2" min="0" max="628" value="0"></div>
+          <div class="trow"><label for="s2">Show</label><input type="checkbox" class="tog" id="s2" checked></div>
+        </div>
+        <!-- Wave 3 -->
+        <div class="card" id="wc3">
+          <div class="card-title"><span class="dot" style="background:var(--w3)"></span>Wave 3</div>
+          <div class="sg w3s"><div class="sg-label">Amplitude <span class="v" id="a3v">0</span></div><input type="range" id="a3" min="0" max="100" value="0"></div>
+          <div class="sg w3s"><div class="sg-label">Frequency <span class="v" id="f3v">3</span></div><input type="range" id="f3" min="1" max="10" value="3"></div>
+          <div class="sg w3s"><div class="sg-label">Phase <span class="v" id="p3v">0.00</span></div><input type="range" id="p3" min="0" max="628" value="0"></div>
+          <div class="trow"><label for="s3">Show</label><input type="checkbox" class="tog" id="s3" checked></div>
+        </div>
+        <!-- Controls -->
+        <div class="card">
+          <div class="card-title">⚡ Controls</div>
+          <div class="btn-row">
+            <button class="btn btn-p" id="btn-start">▶ Start</button>
+            <button class="btn" id="btn-pause">⏸ Pause</button>
+            <button class="btn btn-d" id="btn-reset">↺ Reset</button>
+          </div>
+        </div>
+        <!-- Presets -->
+        <div class="card">
+          <div class="card-title">🎨 Presets</div>
+          <div class="preset-grid">
+            <button class="pbtn" id="pre-sine">Pure Sine</button>
+            <button class="pbtn" id="pre-square">Square Wave</button>
+            <button class="pbtn" id="pre-beat">Beat Pattern</button>
+            <button class="pbtn" id="pre-random">Random</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Fourier -->
+      <div class="tab-content" data-tab="fourier">
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:var(--purple)"></span>Fourier Series</div>
+          <div class="trow"><label for="tog-fourier">Enable Fourier Mode</label><input type="checkbox" class="tog" id="tog-fourier"></div>
+          <div id="fourier-controls" style="margin-top:.5rem;opacity:.35;pointer-events:none">
+            <div class="sg"><div class="sg-label">Wave Type</div>
+              <select id="fourier-type"><option value="square">Square Wave</option><option value="triangle">Triangle Wave</option><option value="sawtooth">Sawtooth Wave</option></select>
+            </div>
+            <div class="sg" style="margin-top:.5rem"><div class="sg-label">Harmonics <span class="v" id="harm-v">5</span></div><input type="range" id="harmonics" min="1" max="15" value="5"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📐 Fourier Info</div>
+          <div style="font-size:.68rem;color:var(--text3);line-height:1.5">
+            <p><strong style="color:var(--text2)">Square Wave:</strong> y = (4/π) Σ sin((2k+1)x) / (2k+1)</p>
+            <p style="margin-top:.3rem"><strong style="color:var(--text2)">Triangle:</strong> y = (8/π²) Σ (-1)^k sin((2k+1)x) / (2k+1)²</p>
+            <p style="margin-top:.3rem"><strong style="color:var(--text2)">Sawtooth:</strong> y = (2/π) Σ (-1)^(k+1) sin(kx) / k</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Modes -->
+      <div class="tab-content" data-tab="modes">
+        <div class="card">
+          <div class="card-title">◉ Visualization Modes</div>
+          <button class="mode-btn" id="m-osc"><span class="mi">📟</span>Oscilloscope Mode</button>
+          <button class="mode-btn" id="m-beat"><span class="mi">💓</span>Beat Frequency</button>
+          <button class="mode-btn" id="m-standing"><span class="mi">🔗</span>Standing Waves</button>
+          <button class="mode-btn" id="m-interf"><span class="mi">🌈</span>Interference Map</button>
+        </div>
+        <!-- Standing wave info -->
+        <div class="card" id="standing-card" style="display:none">
+          <div class="card-title">🔗 Standing Waves</div>
+          <div class="sg"><div class="sg-label">Frequency <span class="v" id="stf-v">2</span></div><input type="range" id="st-freq" min="1" max="8" value="2"></div>
+          <div class="sg"><div class="sg-label">Amplitude <span class="v" id="sta-v">60</span></div><input type="range" id="st-amp" min="10" max="100" value="60"></div>
+          <p style="font-size:.62rem;color:var(--text3);margin-top:.4rem">Nodes shown as dashed lines. Antinodes labeled.</p>
+        </div>
+        <!-- Beat info -->
+        <div class="card" id="beat-card" style="display:none">
+          <div class="card-title">💓 Beat Frequency</div>
+          <div class="sg"><div class="sg-label">f₁ <span class="v" id="bf1-v">5.0</span></div><input type="range" id="bf1" min="10" max="100" value="50"></div>
+          <div class="sg"><div class="sg-label">f₂ <span class="v" id="bf2-v">5.5</span></div><input type="range" id="bf2" min="10" max="100" value="55"></div>
+          <div class="sg"><div class="sg-label">Amplitude <span class="v" id="ba-v">60</span></div><input type="range" id="b-amp" min="10" max="100" value="60"></div>
+          <p style="font-size:.75rem;color:var(--cyan);margin-top:.5rem;font-weight:600" id="beat-info">f_beat = |f₁ − f₂| = 0.5 Hz</p>
+        </div>
+      </div>
+
+      <!-- TAB: Audio -->
+      <div class="tab-content" data-tab="audio">
+        <div class="card">
+          <div class="card-title">🔊 Audio Engine</div>
+          <div class="trow"><label for="tog-sound">Enable Sound</label><input type="checkbox" class="tog" id="tog-sound"></div>
+          <div class="sg" style="margin-top:.4rem"><div class="sg-label">Volume <span class="v" id="vol-v">50%</span></div><input type="range" id="vol" min="0" max="100" value="50"></div>
+          <div class="btn-row" style="margin-top:.4rem">
+            <button class="btn" id="btn-mute">🔇 Mute</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🎵 Instrument Preset</div>
+          <select id="instrument">
+            <option value="sine">Sine (Pure)</option>
+            <option value="guitar">Guitar-like</option>
+            <option value="piano">Piano-like</option>
+            <option value="violin">Violin-like</option>
+          </select>
+          <p style="font-size:.62rem;color:var(--text3);margin-top:.4rem">Instruments synthesize via different harmonic amplitudes.</p>
+        </div>
+      </div>
+
+      <!-- TAB: Export -->
+      <div class="tab-content" data-tab="export">
+        <div class="card">
+          <div class="card-title">⤓ Export &amp; Share</div>
+          <button class="btn" id="btn-png" style="width:100%;margin-bottom:.35rem">📸 Save PNG</button>
+          <button class="btn" id="btn-csv" style="width:100%;margin-bottom:.35rem">📄 Export CSV</button>
+          <button class="btn" id="btn-share" style="width:100%">🔗 Share URL</button>
+          <p style="font-size:.6rem;color:var(--text3);margin-top:.5rem">Share URL encodes all current slider values for state restoration.</p>
+        </div>
+      </div>
+
+      <!-- ===================== TAB: INFORMATION ===================== -->
+      <div class="tab-content" data-tab="info">
+        <div class="info-scroll">
+
+          <!-- ── A. Project Overview ── -->
+          <div class="info-accordion open">
+            <div class="accordion-header">
+              <span class="acc-icon">🌊</span>
+              <h3>Project Overview</h3>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <p class="info-p">
+                This is an <strong>interactive virtual laboratory</strong> for understanding
+                <em>wave superposition</em> and <em>Fourier series</em>. Combine up to three
+                sine waves in real-time, adjust their parameters, and observe how complex
+                waveforms emerge from simple harmonic components.
+              </p>
+              <p class="info-p">
+                The simulation brings abstract physics concepts to life through visual,
+                hands-on experimentation — making it ideal for students, educators, and
+                anyone curious about how waves work.
+              </p>
+              <p class="info-p" style="margin-top:.3rem"><strong>Real-world applications:</strong></p>
+              <div class="info-tags">
+                <span class="info-tag t-cyan">📡 Signal Processing</span>
+                <span class="info-tag t-purple">🎵 Sound Synthesis</span>
+                <span class="info-tag t-green">⚡ Electronics</span>
+                <span class="info-tag t-pink">📻 Radio Engineering</span>
+                <span class="info-tag">🎹 Music Theory</span>
+                <span class="info-tag">🏥 Medical Imaging</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── B. Superposition Principle ── -->
+          <div class="info-accordion">
+            <div class="accordion-header">
+              <span class="acc-icon">➕</span>
+              <h3>Superposition Principle</h3>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <p class="info-p">
+                The <strong>principle of superposition</strong> states that when two or more
+                waves overlap in space, the <em>resultant displacement</em> at any point is
+                the algebraic sum of the individual displacements.
+              </p>
+              <div class="info-formula">
+                y(x,t) = y₁(x,t) + y₂(x,t) + y₃(x,t) + …<br>
+                Resultant = Σ Aᵢ · sin(fᵢ · x + φᵢ + t)
+              </div>
+              <div class="interf-grid">
+                <div class="interf-box constructive">
+                  <div style="font-size:.8rem;margin-bottom:2px">⬆️</div>
+                  Constructive<br>Waves in phase → larger amplitude
+                </div>
+                <div class="interf-box destructive">
+                  <div style="font-size:.8rem;margin-bottom:2px">⬇️</div>
+                  Destructive<br>Waves out of phase → cancellation
+                </div>
+              </div>
+              <p class="info-p" style="margin-top:.35rem">
+                Try setting two waves with the <em>same frequency and amplitude</em>.
+                With phase = 0 you get constructive interference; with phase ≈ 3.14 (π)
+                you get destructive interference.
+              </p>
+            </div>
+          </div>
+
+          <!-- ── C. Fourier Series ── -->
+          <div class="info-accordion">
+            <div class="accordion-header">
+              <span class="acc-icon">∑</span>
+              <h3>Fourier Series</h3>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <p class="info-p">
+                <strong>Fourier's theorem</strong> states that any periodic function can be
+                represented as an infinite sum of sine and cosine functions
+                (<em>harmonics</em>). Each harmonic is an integer multiple of the
+                fundamental frequency.
+              </p>
+              <div class="info-formula">
+                f(x) = a₀/2 + Σ [aₙcos(nx) + bₙsin(nx)]<br>
+                n = 1, 2, 3, … (harmonics)
+              </div>
+              <p class="info-p"><strong>Examples in this lab:</strong></p>
+              <div class="info-formula">
+                Square:  y = (4/π) Σ sin((2k+1)x) / (2k+1)<br>
+                Triangle: y = (8/π²) Σ (-1)ᵏ sin((2k+1)x) / (2k+1)²<br>
+                Sawtooth: y = (2/π) Σ (-1)ᵏ⁺¹ sin(kx) / k
+              </div>
+              <div class="info-highlight">
+                <p><strong>Why it matters:</strong> Adding more harmonics makes the
+                approximation closer to the ideal waveform. Use the <em>Harmonics slider</em>
+                to see this convergence live!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── D. Features Explanation ── -->
+          <div class="info-accordion">
+            <div class="accordion-header">
+              <span class="acc-icon">⚙️</span>
+              <h3>Features Guide</h3>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="info-features">
+                <div class="info-fcard">
+                  <div class="fcard-head"><span class="fcard-icon">〜</span><span class="fcard-title">Wave Type Selector</span></div>
+                  <div class="fcard-desc">Choose between sine, square, triangle, or sawtooth waveforms in Fourier mode. Each type has a unique harmonic structure.</div>
+                </div>
+                <div class="info-fcard">
+                  <div class="fcard-head"><span class="fcard-icon">📊</span><span class="fcard-title">Amplitude Slider</span></div>
+                  <div class="fcard-desc">Controls the height (peak value) of each wave. Higher amplitude = taller waves = more energy.</div>
+                </div>
+                <div class="info-fcard">
+                  <div class="fcard-head"><span class="fcard-icon">🔄</span><span class="fcard-title">Frequency Slider</span></div>
+                  <div class="fcard-desc">Sets the number of oscillations per unit distance. Higher frequency = more cycles = higher pitch in audio.</div>
+                </div>
+                <div class="info-fcard">
+                  <div class="fcard-head"><span class="fcard-icon">↔️</span><span class="fcard-title">Phase Shift</span></div>
+                  <div class="fcard-desc">Shifts the wave horizontally. Phase = π (3.14) inverts the wave. Critical for interference effects.</div>
+                </div>
+                <div class="info-fcard">
+                  <div class="fcard-head"><span class="fcard-icon">🔗</span><span class="fcard-title">Superposition View</span></div>
+                  <div class="fcard-desc">The resultant panel shows the sum of all active waves — superposition in action.</div>
+                </div>
+                <div class="info-fcard">
+                  <div class="fcard-head"><span class="fcard-icon">∑</span><span class="fcard-title">Fourier Mode</span></div>
+                  <div class="fcard-desc">Decomposes waveforms into harmonic series. Adjust the number of harmonics to see approximation converge.</div>
+                </div>
+                <div class="info-fcard">
+                  <div class="fcard-head"><span class="fcard-icon">▶️</span><span class="fcard-title">Animation Engine</span></div>
+                  <div class="fcard-desc">Time evolution of waves. Watch how superposition patterns change dynamically in real-time.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── E. How to Use ── -->
+          <div class="info-accordion">
+            <div class="accordion-header">
+              <span class="acc-icon">📖</span>
+              <h3>How to Use</h3>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="info-steps">
+                <div class="info-step">
+                  <p>Open the <strong>Waves</strong> tab and select which waves to enable (Wave 1, 2, 3).</p>
+                </div>
+                <div class="info-step">
+                  <p>Adjust <strong>Amplitude</strong>, <strong>Frequency</strong>, and <strong>Phase</strong> for each wave using the sliders.</p>
+                </div>
+                <div class="info-step">
+                  <p>Observe the <strong>Individual Waves</strong> panel to see each wave plotted separately.</p>
+                </div>
+                <div class="info-step">
+                  <p>Check the <strong>Resultant Wave</strong> panel to see their superposition (sum) in real-time.</p>
+                </div>
+                <div class="info-step">
+                  <p>Switch to the <strong>Fourier</strong> tab to enable Fourier mode — select a wave type and adjust harmonics.</p>
+                </div>
+                <div class="info-step">
+                  <p>Explore <strong>Modes</strong> tab for Oscilloscope, Beat Frequency, Standing Waves, and Interference Map views.</p>
+                </div>
+                <div class="info-step">
+                  <p>Press <strong>▶ Start</strong> to animate, use keyboard shortcut <em>Space</em> to play/pause.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── F. Educational Value ── -->
+          <div class="info-accordion">
+            <div class="accordion-header">
+              <span class="acc-icon">🎓</span>
+              <h3>Educational Value</h3>
+              <span class="acc-chevron">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="info-highlight">
+                <p>
+                  <strong>Interactive simulations</strong> bridge the gap between abstract
+                  mathematical equations and intuitive understanding. Students can
+                  <em>see</em> what happens when parameters change — making concepts
+                  like interference, harmonics, and Fourier decomposition tangible.
+                </p>
+              </div>
+              <p class="info-p" style="margin-top:.35rem">
+                Research shows that visual, hands-on learning improves retention by up to
+                <strong>75%</strong> compared to passive reading. This lab transforms
+                textbook theory into a dynamic playground where experimentation drives
+                deeper understanding.
+              </p>
+              <p class="info-p">
+                Whether you're a first-year physics student or a signal processing
+                enthusiast — this tool helps you <em>build intuition</em> about wave
+                behavior that equations alone cannot provide.
+              </p>
+              <div class="info-tags" style="margin-top:.3rem">
+                <span class="info-tag t-cyan">🧪 Experiment-Based</span>
+                <span class="info-tag t-purple">🧠 Visual Learning</span>
+                <span class="info-tag t-green">📐 Math Meets Physics</span>
+                <span class="info-tag t-pink">🏫 College-Level</span>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /info-scroll -->
+      </div><!-- /tab-content info -->
+
+    </div><!-- /tab-body -->
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main" id="main-area">
+
+    <!-- Equation bar -->
+    <div class="eq-bar" id="eq-display">y = 50·sin(1·t + 0.00) + 30·sin(2·t + 0.00) + 0·sin(3·t + 0.00)</div>
+
+    <!-- Individual Waves -->
+    <div class="cpanel" id="p-ind" style="min-height:200px;position:relative">
+      <div class="cpanel-head" data-panel="p-ind">
+        <h2>Individual Waves</h2>
+        <div style="display:flex;align-items:center;gap:.8rem">
+          <div class="legend">
+            <span class="legend-i"><span class="legend-sw" style="background:var(--w1)"></span>W1</span>
+            <span class="legend-i"><span class="legend-sw" style="background:var(--w2)"></span>W2</span>
+            <span class="legend-i"><span class="legend-sw" style="background:var(--w3)"></span>W3</span>
+          </div>
+          <span class="collapse-icon">▼</span>
+        </div>
+      </div>
+      <div class="cpanel-body"><canvas id="c-ind"></canvas></div>
+
+    </div>
+
+    <!-- Resultant / Oscilloscope -->
+    <div class="cpanel" id="p-res" style="min-height:200px;position:relative">
+      <div class="cpanel-head" data-panel="p-res">
+        <h2 id="res-title">Resultant Wave</h2>
+        <div style="display:flex;align-items:center;gap:.8rem">
+          <div class="legend"><span class="legend-i"><span class="legend-sw" style="background:var(--wR)"></span>Sum</span></div>
+          <span class="collapse-icon">▼</span>
+        </div>
+      </div>
+      <div class="cpanel-body"><canvas id="c-res"></canvas></div>
+
+    </div>
+
+    <!-- Spectrum Analyzer -->
+    <div class="cpanel collapsed" id="p-spec">
+      <div class="cpanel-head" data-panel="p-spec">
+        <h2>Frequency Spectrum</h2>
+        <span class="collapse-icon">▼</span>
+      </div>
+      <div class="cpanel-body"><canvas id="c-spec"></canvas></div>
+    </div>
+
+    <!-- Phasor + Lissajous side by side -->
+    <div class="cpanel-row">
+      <div class="cpanel collapsed" id="p-phasor">
+        <div class="cpanel-head" data-panel="p-phasor">
+          <h2>Phasor Diagram</h2><span class="collapse-icon">▼</span>
+        </div>
+        <div class="cpanel-body"><canvas id="c-phasor"></canvas></div>
+      </div>
+      <div class="cpanel collapsed" id="p-lissa">
+        <div class="cpanel-head" data-panel="p-lissa">
+          <h2>Lissajous Figure</h2>
+          <div style="display:flex;align-items:center;gap:.5rem">
+            <span style="font-size:.6rem;color:var(--text3)" id="lissa-ratio">1:2</span>
+            <span class="collapse-icon">▼</span>
+          </div>
+        </div>
+        <div class="cpanel-body"><canvas id="c-lissa"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Interference map (overlay, fullscreen within main) -->
+    <div id="interference-panel">
+      <div class="if-head">
+        <h2>🌈 2D Wave Interference Map</h2>
+        <button class="btn" id="if-close" style="flex:none">✕ Close</button>
+      </div>
+      <div class="if-controls">
+        <label>Separation <span class="v" id="if-sep-v">120</span><input type="range" id="if-sep" min="20" max="300" value="120"></label>
+        <label>Frequency <span class="v" id="if-freq-v">8</span><input type="range" id="if-freq" min="1" max="20" value="8"></label>
+        <label>Amplitude <span class="v" id="if-amp-v">50</span><input type="range" id="if-amp" min="10" max="100" value="50"></label>
+      </div>
+      <canvas id="c-interf"></canvas>
+    </div>
+
+  </main>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div><span class="mode-tag" id="mode-label">Normal</span></div>
+  <div id="status-right">Ready</div>
+</div>
+
+<!-- KEYBOARD OVERLAY -->
+<div id="kb-overlay">
+  <div class="kb-box">
+    <h2>⌨ Keyboard Shortcuts</h2>
+    <div class="kb-grid">
+      <span class="kb-key">Space</span><span class="kb-desc">Play / Pause</span>
+      <span class="kb-key">R</span><span class="kb-desc">Reset</span>
+      <span class="kb-key">1</span><span class="kb-desc">Pure Sine preset</span>
+      <span class="kb-key">2</span><span class="kb-desc">Square Wave preset</span>
+      <span class="kb-key">3</span><span class="kb-desc">Random preset</span>
+      <span class="kb-key">F</span><span class="kb-desc">Toggle Fourier Mode</span>
+
+      <span class="kb-key">O</span><span class="kb-desc">Toggle Oscilloscope</span>
+      <span class="kb-key">M</span><span class="kb-desc">Mute / Unmute</span>
+      <span class="kb-key">S</span><span class="kb-desc">Save PNG</span>
+      <span class="kb-key">?</span><span class="kb-desc">This help overlay</span>
+    </div>
+    <div class="kb-close"><button id="kb-close-btn">Close</button></div>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div id="tooltip"></div>
+
+<!-- ============================================================
+     JAVASCRIPT — Complete Application Logic
+     ============================================================ -->
+<script>
+"use strict";
+
+// ================================================================
+// §1  CONSTANTS
+// ================================================================
+const COLORS = { w1:'#7f77dd', w2:'#1d9e75', w3:'#ef9f27', res:'#e24b4a', osc:'#00ff88' };
+const TWO_PI = Math.PI * 2;
+const FOURIER_PALETTE = ['#7f77dd','#1d9e75','#ef9f27','#e24b4a','#06b6d4','#a855f7','#ec4899','#f97316'];
+
+// Instrument harmonic profiles (relative amplitudes for harmonics 1-8)
+const INSTRUMENTS = {
+  sine:   [1, 0, 0, 0, 0, 0, 0, 0],
+  guitar: [1, .7, .45, .3, .2, .14, .1, .07],
+  piano:  [1, .5, .25, .4, .1, .15, .05, .08],
+  violin: [1, .8, .6, .5, .35, .25, .15, .1],
+};
+
+// ================================================================
+// §2  STATE
+// ================================================================
+const S = {
+  waves: [
+    { a:50, f:1, ph:0, vis:true },
+    { a:30, f:2, ph:0, vis:true },
+    { a:0,  f:3, ph:0, vis:true },
+  ],
+  t: 0, running: false, animId: null,
+  fps: 0, _fc: 0, _fpsT: 0,
+
+  // Modes (mutually exclusive source modes except osc which is display)
+  fourierMode: false, fourierType:'square', harmonics:5,
+  oscMode: false,
+  beatMode: false, beatF1:5, beatF2:5.5, beatAmp:60,
+  standingMode: false, stFreq:2, stAmp:60,
+
+  interfMode: false, ifSep:120, ifFreq:8, ifAmp:50,
+
+  // Audio
+  soundOn: false, volume:50, muted:false, instrument:'sine',
+
+  // Oscilloscope buffer
+  oscBuf: new Float32Array(800),
+  oscIdx: 0,
+
+  // Lissajous
+  lissaPts: [], lissaFrozen:false,
+
+  // Collapsed panels
+  collapsed: new Set(),
+
+  // Active tab
+  activeTab: 'waves',
+};
+
+// ================================================================
+// §3  DOM REFERENCES
+// ================================================================
+const $ = id => document.getElementById(id);
+const cInd = $('c-ind'), cRes = $('c-res'), cSpec = $('c-spec'),
+      cPh = $('c-phasor'), cLi = $('c-lissa'), cIf = $('c-interf');
+const ctxI = cInd.getContext('2d'), ctxR = cRes.getContext('2d'),
+      ctxS = cSpec.getContext('2d'), ctxP = cPh.getContext('2d'),
+      ctxL = cLi.getContext('2d'), ctxIF = cIf.getContext('2d');
+
+const eqBar = $('eq-display');
+const SL = [1,2,3].map(i=>({
+  a:$('a'+i), f:$('f'+i), p:$('p'+i),
+  av:$('a'+i+'v'), fv:$('f'+i+'v'), pv:$('p'+i+'v'),
+  s:$('s'+i), card:$('wc'+i)
+}));
+
+// ================================================================
+// §4  AUDIO ENGINE
+// ================================================================
+let actx=null, masterG=null, oscs=[], gains=[];
+
+function initAudio(){
+  if(!actx){
+    try{ actx=new(window.AudioContext||window.webkitAudioContext)(); }
+    catch(e){ console.warn('Web Audio not supported'); return; }
+    masterG=actx.createGain();
+    masterG.gain.value=S.volume/100*0.2;
+    masterG.connect(actx.destination);
+  }
+  if(actx.state==='suspended') actx.resume();
+}
+
+/** Rebuild oscillators to match current wave state */
+function syncAudio(){
+  if(!actx||!S.soundOn||S.muted) return;
+  // Kill existing
+  oscs.forEach(o=>{try{o.stop();}catch(e){}});
+  oscs=[]; gains=[];
+
+  const profile = INSTRUMENTS[S.instrument] || INSTRUMENTS.sine;
+  // Create oscillators for each wave × each harmonic
+  S.waves.forEach((w,wi)=>{
+    if(!w.vis || w.a===0) return;
+    profile.forEach((rel,hi)=>{
+      if(rel===0) return;
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type='sine';
+      o.frequency.value = w.f * (hi+1) * 80; // scale to audible
+      g.gain.value = (w.a/100) * rel * 0.15;
+      o.connect(g); g.connect(masterG);
+      o.start();
+      oscs.push(o); gains.push(g);
+    });
+  });
+}
+
+function stopAudio(){
+  oscs.forEach(o=>{try{o.stop();}catch(e){}});
+  oscs=[]; gains=[];
+}
+
+function updateMasterVolume(){
+  if(masterG) masterG.gain.setTargetAtTime(
+    S.muted?0:(S.volume/100*0.2), actx?actx.currentTime:0, 0.02
+  );
+}
+
+// ================================================================
+// §5  MATH / PHYSICS
+// ================================================================
+
+/** Single wave evaluation: y = A * sin(f*x + phase + t) */
+function evalW(w, x, t){ return w.a * Math.sin(w.f * x + w.ph + t); }
+
+/** Resultant in normal mode */
+function calcResultant(x, t){
+  let s=0;
+  S.waves.forEach(w=>{ s += evalW(w,x,t); });
+  return s;
+}
+
+/** Fourier series value */
+function calcFourier(x, t){
+  const n=S.harmonics; let s=0;
+  if(S.fourierType==='square'){
+    for(let k=0;k<n;k++){ const h=2*k+1; s+=(1/h)*Math.sin(h*(x+t)); }
+    s*=(4/Math.PI)*50;
+  } else if(S.fourierType==='triangle'){
+    for(let k=0;k<n;k++){ const h=2*k+1; s+=(Math.pow(-1,k)/(h*h))*Math.sin(h*(x+t)); }
+    s*=(8/(Math.PI*Math.PI))*50;
+  } else { // sawtooth
+    for(let k=1;k<=n;k++){ s+=(Math.pow(-1,k+1)/k)*Math.sin(k*(x+t)); }
+    s*=(2/Math.PI)*50;
+  }
+  return s;
+}
+
+/** Get Fourier harmonic components for display */
+function fourierComponents(){
+  const n=S.harmonics, c=[];
+  if(S.fourierType==='square'){
+    for(let k=0;k<n;k++){const h=2*k+1; c.push({a:Math.abs((4/Math.PI)*(1/h)*50),f:h,ph:0,vis:true});}
+  } else if(S.fourierType==='triangle'){
+    for(let k=0;k<n;k++){const h=2*k+1;const amp=(8/(Math.PI*Math.PI))*(1/(h*h))*50;c.push({a:Math.abs(amp),f:h,ph:amp<0?Math.PI:0,vis:true});}
+  } else {
+    for(let k=1;k<=n;k++){const amp=(2/Math.PI)*(1/k)*50;c.push({a:Math.abs(amp),f:k,ph:(k%2===0)?Math.PI:0,vis:true});}
+  }
+  return c;
+}
+
+/** Standing wave: 2A*sin(kx)*cos(wt) */
+function calcStanding(x, t){
+  return 2*S.stAmp*Math.sin(S.stFreq*x)*Math.cos(S.stFreq*t);
+}
+
+/** Beat mode resultant */
+function calcBeat(x, t){
+  return S.beatAmp*Math.sin(S.beatF1*x+S.beatF1*t) + S.beatAmp*Math.sin(S.beatF2*x+S.beatF2*t);
+}
+
+/** Universal resultant dispatcher */
+function getResultant(x, t){
+  if(S.fourierMode) return calcFourier(x,t);
+  if(S.standingMode) return calcStanding(x,t);
+  if(S.beatMode) return calcBeat(x,t);
+  return calcResultant(x,t);
+}
+
+/** Max possible amplitude for scaling */
+function getMaxAmp(){
+  if(S.fourierMode) return 65;
+  if(S.standingMode) return 2*S.stAmp;
+  if(S.beatMode) return 2*S.beatAmp;
+  return S.waves.reduce((s,w)=>s+w.a,0)||1;
+}
+
+
+
+// ================================================================
+// §6  CANVAS UTILITY
+// ================================================================
+
+/** Resize canvas to fill parent, respecting DPR */
+function fitC(canvas){
+  const par=canvas.parentElement;
+  let w=par.clientWidth, h=par.clientHeight;
+  if(w<2) w=300;
+  if(h<2) h=240;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=w*dpr; canvas.height=h*dpr;
+  canvas.style.width=w+'px'; canvas.style.height=h+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {w,h};
+}
+
+/** Draw grid lines */
+function drawGrid(ctx,w,h,oscStyle){
+  ctx.save();
+  ctx.strokeStyle = oscStyle ? 'rgba(0,255,136,.08)' : 'rgba(255,255,255,.05)';
+  ctx.lineWidth=1;
+  const vn=12, hn=8;
+  for(let i=0;i<=vn;i++){const x=i*w/vn;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let j=0;j<=hn;j++){const y=j*h/hn;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  // centre axis
+  ctx.strokeStyle = oscStyle ? 'rgba(0,255,136,.2)' : 'rgba(255,255,255,.12)';
+  ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
+  // labels
+  ctx.fillStyle = oscStyle ? 'rgba(0,255,136,.3)' : 'rgba(255,255,255,.2)';
+  ctx.font='9px Inter,sans-serif';
+  ctx.textAlign='left';
+  ctx.fillText('+A',3,12); ctx.fillText('0',3,h/2-3); ctx.fillText('−A',3,h-5);
+  ctx.textAlign='right'; ctx.fillText('x →',w-4,h/2-3);
+  ctx.restore();
+}
+
+// ================================================================
+// §7  DRAWING FUNCTIONS
+// ================================================================
+
+/** Draw a single wave curve on given canvas context */
+function drawWave(ctx,w,h,wave,t,color,lw=2,glow=false){
+  ctx.save();
+  if(glow){ctx.shadowColor=color;ctx.shadowBlur=14;}
+  ctx.strokeStyle=color; ctx.lineWidth=lw;
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath();
+  const my=h/2, sy=(h/2-8)/100;
+  for(let px=0;px<w;px++){
+    const x=(px/w)*4*Math.PI;
+    const y=evalW(wave,x,t);
+    const cy=my-y*sy;
+    px===0?ctx.moveTo(px,cy):ctx.lineTo(px,cy);
+  }
+  ctx.stroke();ctx.restore();
+}
+
+/** Draw individual waves canvas */
+function drawIndividual(){
+  const p=$('p-ind');
+  if(S.collapsed.has('p-ind')) return;
+  const {w,h}=fitC(cInd);
+  ctxI.clearRect(0,0,w,h);
+  drawGrid(ctxI,w,h,false);
+  const t=S.t;
+
+  if(S.fourierMode){
+    const comps=fourierComponents();
+    const show=Math.min(comps.length,6);
+    for(let i=0;i<show;i++) drawWave(ctxI,w,h,comps[i],t,FOURIER_PALETTE[i%FOURIER_PALETTE.length],1.5);
+  } else if(S.standingMode){
+    const my=h/2, sy=(h/2-8)/(S.stAmp||1);
+    ctxI.save();ctxI.strokeStyle=COLORS.w1;ctxI.lineWidth=1.5;ctxI.globalAlpha=.6;
+    ctxI.beginPath();
+    for(let px=0;px<w;px++){const x=(px/w)*4*Math.PI;const y=S.stAmp*Math.sin(S.stFreq*x-t);px===0?ctxI.moveTo(px,my-y*sy):ctxI.lineTo(px,my-y*sy);}
+    ctxI.stroke();
+    ctxI.strokeStyle=COLORS.w2;
+    ctxI.beginPath();
+    for(let px=0;px<w;px++){const x=(px/w)*4*Math.PI;const y=S.stAmp*Math.sin(S.stFreq*x+t);px===0?ctxI.moveTo(px,my-y*sy):ctxI.lineTo(px,my-y*sy);}
+    ctxI.stroke();ctxI.restore();
+  } else if(S.beatMode){
+    const my=h/2, sy=(h/2-8)/(S.beatAmp||1);
+    ctxI.save();ctxI.strokeStyle=COLORS.w1;ctxI.lineWidth=1.5;
+    ctxI.beginPath();
+    for(let px=0;px<w;px++){const x=(px/w)*4*Math.PI;const y=S.beatAmp*Math.sin(S.beatF1*x+S.beatF1*t);px===0?ctxI.moveTo(px,my-y*sy):ctxI.lineTo(px,my-y*sy);}
+    ctxI.stroke();
+    ctxI.strokeStyle=COLORS.w2;
+    ctxI.beginPath();
+    for(let px=0;px<w;px++){const x=(px/w)*4*Math.PI;const y=S.beatAmp*Math.sin(S.beatF2*x+S.beatF2*t);px===0?ctxI.moveTo(px,my-y*sy):ctxI.lineTo(px,my-y*sy);}
+    ctxI.stroke();ctxI.restore();
+  } else {
+    S.waves.forEach((ww,i)=>{ if(ww.vis&&ww.a>0) drawWave(ctxI,w,h,ww,t,[COLORS.w1,COLORS.w2,COLORS.w3][i],2); });
+  }
+}
+
+/** Draw resultant / oscilloscope canvas */
+function drawResultantCanvas(){
+  if(S.collapsed.has('p-res')) return;
+  const {w,h}=fitC(cRes);
+  ctxR.clearRect(0,0,w,h);
+  const t=S.t;
+  const maxA=getMaxAmp();
+  const sy=maxA>0?(h/2-8)/maxA:1;
+  const my=h/2;
+
+  if(S.oscMode){
+    // Oscilloscope style
+    ctxR.fillStyle='#001a00'; ctxR.fillRect(0,0,w,h);
+    drawGrid(ctxR,w,h,true);
+    // Draw from buffer
+    ctxR.save();
+    ctxR.strokeStyle=COLORS.osc; ctxR.lineWidth=2;
+    ctxR.shadowColor=COLORS.osc; ctxR.shadowBlur=12;
+    ctxR.beginPath();
+    const bLen=S.oscBuf.length;
+    for(let i=0;i<Math.min(bLen,w);i++){
+      const idx=(S.oscIdx-w+i+bLen)%bLen;
+      const v=S.oscBuf[idx];
+      const cy=my-v*sy;
+      i===0?ctxR.moveTo(i,cy):ctxR.lineTo(i,cy);
+    }
+    ctxR.stroke();ctxR.restore();
+    return;
+  }
+
+  drawGrid(ctxR,w,h,false);
+
+  if(S.beatMode){
+    // Draw envelope
+    ctxR.save();ctxR.strokeStyle='rgba(6,182,212,.3)';ctxR.lineWidth=1.5;ctxR.setLineDash([6,3]);
+    ctxR.beginPath();
+    for(let px=0;px<w;px++){
+      const x=(px/w)*4*Math.PI;
+      const env=2*S.beatAmp*Math.cos((S.beatF1-S.beatF2)/2*(x+t));
+      px===0?ctxR.moveTo(px,my-env*sy):ctxR.lineTo(px,my-env*sy);
+    }
+    ctxR.stroke();
+    ctxR.beginPath();
+    for(let px=0;px<w;px++){
+      const x=(px/w)*4*Math.PI;
+      const env=-2*S.beatAmp*Math.cos((S.beatF1-S.beatF2)/2*(x+t));
+      px===0?ctxR.moveTo(px,my-env*sy):ctxR.lineTo(px,my-env*sy);
+    }
+    ctxR.stroke();ctxR.setLineDash([]);ctxR.restore();
+  }
+
+  if(S.standingMode){
+    // Mark nodes and antinodes
+    ctxR.save();ctxR.strokeStyle='rgba(226,75,74,.3)';ctxR.lineWidth=1;ctxR.setLineDash([3,3]);
+    ctxR.font='9px Inter';ctxR.fillStyle='rgba(226,75,74,.5)';ctxR.textAlign='center';
+    for(let k=0;k<20;k++){
+      const nodeX=k*Math.PI/S.stFreq;
+      const px=nodeX/(4*Math.PI)*w;
+      if(px>=0&&px<=w){
+        ctxR.beginPath();ctxR.moveTo(px,0);ctxR.lineTo(px,h);ctxR.stroke();
+        ctxR.fillText('N',px,h-4);
+      }
+      const antiX=(k+.5)*Math.PI/S.stFreq;
+      const apx=antiX/(4*Math.PI)*w;
+      if(apx>=0&&apx<=w){
+        ctxR.fillStyle='rgba(29,158,117,.5)';
+        ctxR.fillText('A',apx,12);
+        ctxR.fillStyle='rgba(226,75,74,.5)';
+      }
+    }
+    ctxR.setLineDash([]);ctxR.restore();
+  }
+
+  // Main resultant curve
+  ctxR.save();
+  ctxR.strokeStyle=COLORS.res; ctxR.lineWidth=2.5;
+  ctxR.shadowColor=COLORS.res; ctxR.shadowBlur=16;
+  ctxR.lineJoin='round'; ctxR.lineCap='round';
+  ctxR.beginPath();
+  for(let px=0;px<w;px++){
+    const x=(px/w)*4*Math.PI;
+    const y=getResultant(x,t);
+    const cy=my-y*sy;
+    px===0?ctxR.moveTo(px,cy):ctxR.lineTo(px,cy);
+  }
+  ctxR.stroke();
+  // Second pass for crispness
+  ctxR.shadowBlur=0;ctxR.globalAlpha=.4;ctxR.lineWidth=1.5;ctxR.stroke();
+  ctxR.restore();
+
+
+}
+
+/** Draw spectrum analyzer */
+function drawSpectrum(){
+  if(S.collapsed.has('p-spec')||$('p-spec').classList.contains('collapsed')) return;
+  const {w,h}=fitC(cSpec);
+  if(w<10||h<10) return;
+  ctxS.clearRect(0,0,w,h);
+  ctxS.fillStyle='rgba(255,255,255,.03)';ctxS.fillRect(0,0,w,h);
+
+  // Gather frequency components
+  let comps=[];
+  if(S.fourierMode){
+    comps=fourierComponents();
+  } else if(S.beatMode){
+    comps=[{a:S.beatAmp,f:S.beatF1},{a:S.beatAmp,f:S.beatF2}];
+  } else if(S.standingMode){
+    comps=[{a:S.stAmp*2,f:S.stFreq}];
+  } else {
+    comps=S.waves.filter(w=>w.vis&&w.a>0).map(w=>({a:w.a,f:w.f}));
+  }
+  if(comps.length===0) return;
+
+  const maxF=Math.max(...comps.map(c=>c.f),10);
+  const maxA=Math.max(...comps.map(c=>c.a),1);
+  const barW=Math.min(40, Math.max(8, (w-60)/(maxF+2)*0.6));
+  const pad=35;
+
+  // Axes
+  ctxS.save();
+  ctxS.strokeStyle='rgba(255,255,255,.12)';ctxS.lineWidth=1;
+  ctxS.beginPath();ctxS.moveTo(pad,h-pad);ctxS.lineTo(w-10,h-pad);ctxS.stroke();
+  ctxS.beginPath();ctxS.moveTo(pad,h-pad);ctxS.lineTo(pad,10);ctxS.stroke();
+  ctxS.fillStyle='rgba(255,255,255,.3)';ctxS.font='9px Inter';
+  ctxS.textAlign='center';ctxS.fillText('Frequency',w/2,h-4);
+  ctxS.save();ctxS.translate(10,h/2);ctxS.rotate(-Math.PI/2);ctxS.fillText('Amplitude',0,0);ctxS.restore();
+
+  // Bars
+  comps.forEach((c,i)=>{
+    const x=pad+(c.f/(maxF+1))*(w-pad-20);
+    const bh=(c.a/maxA)*(h-pad-20);
+    const col=FOURIER_PALETTE[i%FOURIER_PALETTE.length];
+    // Glow
+    ctxS.fillStyle=col+'30';
+    ctxS.fillRect(x-barW/2-2,h-pad-bh-2,barW+4,bh+4);
+    // Bar
+    ctxS.fillStyle=col;
+    ctxS.fillRect(x-barW/2,h-pad-bh,barW,bh);
+    // Label
+    ctxS.fillStyle='rgba(255,255,255,.5)';ctxS.font='8px JetBrains Mono';ctxS.textAlign='center';
+    ctxS.fillText(c.f.toFixed(c.f%1?1:0),x,h-pad+12);
+    ctxS.fillText(c.a.toFixed(0),x,h-pad-bh-5);
+  });
+  ctxS.restore();
+}
+
+/** Draw phasor diagram */
+function drawPhasor(){
+  if(S.collapsed.has('p-phasor')||$('p-phasor').classList.contains('collapsed')) return;
+  const {w,h}=fitC(cPh);
+  if(w<10||h<10) return;
+  ctxP.clearRect(0,0,w,h);
+  const cx=w/2, cy=h/2;
+  const r=Math.min(w,h)/2-20;
+  const t=S.t;
+
+  // Circle
+  ctxP.save();
+  ctxP.strokeStyle='rgba(255,255,255,.08)';ctxP.lineWidth=1;
+  ctxP.beginPath();ctxP.arc(cx,cy,r,0,TWO_PI);ctxP.stroke();
+  // Cross
+  ctxP.beginPath();ctxP.moveTo(cx-r,cy);ctxP.lineTo(cx+r,cy);ctxP.stroke();
+  ctxP.beginPath();ctxP.moveTo(cx,cy-r);ctxP.lineTo(cx,cy+r);ctxP.stroke();
+
+  let wavesToDraw=[];
+  if(S.fourierMode) wavesToDraw=fourierComponents().slice(0,6);
+  else if(S.beatMode) wavesToDraw=[{a:S.beatAmp,f:S.beatF1,ph:0},{a:S.beatAmp,f:S.beatF2,ph:0}];
+  else if(S.standingMode) wavesToDraw=[{a:S.stAmp,f:S.stFreq,ph:0},{a:S.stAmp,f:S.stFreq,ph:Math.PI}];
+  else wavesToDraw=S.waves.filter(w=>w.vis&&w.a>0);
+
+  const maxA=Math.max(...wavesToDraw.map(w=>w.a),1);
+  const scale=r/maxA;
+  let sumX=0, sumY=0;
+
+  wavesToDraw.forEach((w,i)=>{
+    const angle=w.f*t+w.ph;
+    const len=w.a*scale;
+    const ex=cx+len*Math.cos(angle);
+    const ey=cy-len*Math.sin(angle);
+    const col=FOURIER_PALETTE[i%FOURIER_PALETTE.length];
+    // Arrow line
+    ctxP.strokeStyle=col;ctxP.lineWidth=2;
+    ctxP.beginPath();ctxP.moveTo(cx,cy);ctxP.lineTo(ex,ey);ctxP.stroke();
+    // Arrowhead
+    const aLen=8, aAngle=Math.atan2(cy-ey,ex-cx);
+    ctxP.fillStyle=col;ctxP.beginPath();
+    ctxP.moveTo(ex,ey);
+    ctxP.lineTo(ex-aLen*Math.cos(aAngle-0.3),ey+aLen*Math.sin(aAngle-0.3));
+    ctxP.lineTo(ex-aLen*Math.cos(aAngle+0.3),ey+aLen*Math.sin(aAngle+0.3));
+    ctxP.fill();
+    // Dot
+    ctxP.beginPath();ctxP.arc(ex,ey,3,0,TWO_PI);ctxP.fill();
+    sumX+=w.a*Math.cos(angle);
+    sumY+=w.a*Math.sin(angle);
+  });
+
+  // Resultant phasor
+  const rLen=Math.sqrt(sumX*sumX+sumY*sumY)*scale/(maxA||1)*maxA;
+  const rAngle=Math.atan2(sumY,sumX);
+  const rex=cx+sumX*scale;
+  const rey=cy-sumY*scale;
+  ctxP.strokeStyle=COLORS.res;ctxP.lineWidth=3;ctxP.shadowColor=COLORS.res;ctxP.shadowBlur=10;
+  ctxP.beginPath();ctxP.moveTo(cx,cy);ctxP.lineTo(rex,rey);ctxP.stroke();
+  ctxP.shadowBlur=0;
+  ctxP.fillStyle=COLORS.res;ctxP.beginPath();ctxP.arc(rex,rey,4,0,TWO_PI);ctxP.fill();
+  ctxP.restore();
+}
+
+/** Draw Lissajous figure */
+function drawLissajous(){
+  if(S.collapsed.has('p-lissa')||$('p-lissa').classList.contains('collapsed')) return;
+  const {w,h}=fitC(cLi);
+  if(w<10||h<10) return;
+  ctxL.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2;
+  const rng=Math.min(w,h)/2-15;
+
+  // Axes
+  ctxL.save();
+  ctxL.strokeStyle='rgba(255,255,255,.06)';ctxL.lineWidth=1;
+  ctxL.beginPath();ctxL.moveTo(cx,5);ctxL.lineTo(cx,h-5);ctxL.stroke();
+  ctxL.beginPath();ctxL.moveTo(5,cy);ctxL.lineTo(w-5,cy);ctxL.stroke();
+
+  const w1=S.waves[0], w2=S.waves[1];
+  const maxA=Math.max(w1.a,w2.a,1);
+
+  // Update ratio display
+  const gcd=(a,b)=>b?gcd(b,a%b):a;
+  const g=gcd(w1.f,w2.f);
+  $('lissa-ratio').textContent=`${w1.f/g}:${w2.f/g}`;
+
+  // Add current point
+  if(!S.lissaFrozen && S.running){
+    const x=w1.a*Math.sin(w1.f*S.t+w1.ph);
+    const y=w2.a*Math.sin(w2.f*S.t+w2.ph);
+    S.lissaPts.push({x,y});
+    if(S.lissaPts.length>2000) S.lissaPts.shift();
+  }
+
+  // Draw trail
+  const pts=S.lissaPts;
+  const n=pts.length;
+  for(let i=1;i<n;i++){
+    const alpha=i/n;
+    ctxL.strokeStyle=`rgba(127,119,221,${alpha*0.8})`;
+    ctxL.lineWidth=1.5;
+    ctxL.beginPath();
+    ctxL.moveTo(cx+pts[i-1].x/maxA*rng, cy-pts[i-1].y/maxA*rng);
+    ctxL.lineTo(cx+pts[i].x/maxA*rng, cy-pts[i].y/maxA*rng);
+    ctxL.stroke();
+  }
+  // Current point
+  if(n>0){
+    const last=pts[n-1];
+    ctxL.fillStyle='#fff';ctxL.beginPath();
+    ctxL.arc(cx+last.x/maxA*rng,cy-last.y/maxA*rng,3,0,TWO_PI);ctxL.fill();
+  }
+  ctxL.restore();
+}
+
+/** Draw 2D interference map */
+function drawInterferenceMap(){
+  if(!S.interfMode) return;
+  const canvas=cIf;
+  const par=canvas.parentElement;
+  const W=par.clientWidth||400, H=par.clientHeight||300;
+  const scale=2; // render at half res for performance
+  const rw=Math.floor(W/scale), rh=Math.floor(H/scale);
+  canvas.width=rw; canvas.height=rh;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const ctx=ctxIF;
+  const imgData=ctx.createImageData(rw,rh);
+  const d=imgData.data;
+  const sep=S.ifSep/scale;
+  const freq=S.ifFreq;
+  const cxL=rw/2-sep/2, cxR=rw/2+sep/2, cyy=rh/2;
+  const t=S.t;
+
+  for(let y=0;y<rh;y++){
+    for(let x=0;x<rw;x++){
+      const d1=Math.sqrt((x-cxL)**2+(y-cyy)**2);
+      const d2=Math.sqrt((x-cxR)**2+(y-cyy)**2);
+      const v1=Math.sin(freq*d1*0.1-t*3);
+      const v2=Math.sin(freq*d2*0.1-t*3);
+      const v=(v1+v2)/2;
+      const idx=(y*rw+x)*4;
+      // Blue-to-red heatmap
+      if(v>0){
+        d[idx]=Math.floor(v*220+35);  // R
+        d[idx+1]=Math.floor(40-v*30); // G
+        d[idx+2]=Math.floor(50-v*40); // B
+      } else {
+        const av=-v;
+        d[idx]=Math.floor(30-av*20);
+        d[idx+1]=Math.floor(40+av*60);
+        d[idx+2]=Math.floor(av*220+35);
+      }
+      d[idx+3]=255;
+    }
+  }
+  ctx.putImageData(imgData,0,0);
+}
+
+// ================================================================
+// §8  OSCILLOSCOPE BUFFER
+// ================================================================
+
+function pushOscSample(){
+  if(!S.oscMode) return;
+  const x=(S.oscIdx%S.oscBuf.length)/S.oscBuf.length*4*Math.PI;
+  const v=getResultant(x,S.t);
+  S.oscBuf[S.oscIdx%S.oscBuf.length]=v;
+  S.oscIdx++;
+}
+
+// ================================================================
+// §9  EQUATION DISPLAY
+// ================================================================
+
+function updateEquation(){
+  if(S.fourierMode){
+    const tp=S.fourierType;
+    const n=S.harmonics;
+    let eq='y = ';
+    const terms=[];
+    if(tp==='square'){
+      for(let k=0;k<Math.min(n,5);k++){const h=2*k+1;terms.push(`(1/${h})sin(${h}x)`);}
+      eq+=`(4/π)[ ${terms.join(' + ')}${n>5?' + …':''} ]`;
+    } else if(tp==='triangle'){
+      for(let k=0;k<Math.min(n,5);k++){const h=2*k+1;const s=k%2?'−':' ';terms.push(`${s}(1/${h}²)sin(${h}x)`);}
+      eq+=`(8/π²)[ ${terms.join(' + ').replace(/\+ −/g,'− ')}${n>5?' + …':''} ]`;
+    } else {
+      for(let k=1;k<=Math.min(n,5);k++){const s=k%2?'':'-';terms.push(`${s}(1/${k})sin(${k}x)`);}
+      eq+=`(2/π)[ ${terms.join(' + ').replace(/\+ -/g,'− ')}${n>5?' + …':''} ]`;
+    }
+    eqBar.textContent=eq+` — ${tp}, ${n} harmonics`;
+  } else if(S.standingMode){
+    eqBar.textContent=`y = 2·${S.stAmp}·sin(${S.stFreq}x)·cos(${S.stFreq}t) — Standing wave`;
+  } else if(S.beatMode){
+    eqBar.textContent=`y = ${S.beatAmp}·sin(${S.beatF1.toFixed(1)}t) + ${S.beatAmp}·sin(${S.beatF2.toFixed(1)}t)  |  f_beat = ${Math.abs(S.beatF1-S.beatF2).toFixed(1)} Hz`;
+
+  } else {
+    const parts=S.waves.map(w=>`${w.a}·sin(${w.f}·t + ${w.ph.toFixed(2)})`);
+    eqBar.textContent='y = '+parts.join(' + ');
+  }
+}
+
+// ================================================================
+
+// ================================================================
+// §11  EXPORT FUNCTIONS
+// ================================================================
+
+function exportPNG(){
+  // Composite visible canvases into one image
+  const canvases=[cInd,cRes];
+  if(!S.collapsed.has('p-spec')) canvases.push(cSpec);
+  const totalH=canvases.reduce((s,c)=>s+c.height/(window.devicePixelRatio||1),0)+canvases.length*4;
+  const maxW=Math.max(...canvases.map(c=>c.width/(window.devicePixelRatio||1)));
+  const tmp=document.createElement('canvas');
+  tmp.width=maxW*(window.devicePixelRatio||1);
+  tmp.height=totalH*(window.devicePixelRatio||1);
+  const tc=tmp.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  tc.scale(dpr,dpr);
+  tc.fillStyle='#0f0f14';tc.fillRect(0,0,maxW,totalH);
+  let yOff=0;
+  canvases.forEach(c=>{
+    const cw=c.width/dpr, ch=c.height/dpr;
+    tc.drawImage(c,0,yOff,cw,ch);
+    yOff+=ch+4;
+  });
+  const link=document.createElement('a');
+  link.download='wave_lab_export.png';
+  link.href=tmp.toDataURL('image/png');
+  link.click();
+}
+
+function exportCSV(){
+  const N=500;
+  let csv='x,y_resultant\n';
+  for(let i=0;i<N;i++){
+    const x=(i/N)*4*Math.PI;
+    const y=getResultant(x,S.t);
+    csv+=`${x.toFixed(4)},${y.toFixed(4)}\n`;
+  }
+  const blob=new Blob([csv],{type:'text/csv'});
+  const link=document.createElement('a');
+  link.download='wave_data.csv';
+  link.href=URL.createObjectURL(blob);
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function encodeURL(){
+  const p=new URLSearchParams();
+  S.waves.forEach((w,i)=>{
+    p.set(`a${i}`,w.a);p.set(`f${i}`,w.f);p.set(`ph${i}`,w.ph.toFixed(3));
+  });
+  if(S.fourierMode){p.set('fm','1');p.set('ft',S.fourierType);p.set('fh',S.harmonics);}
+  const url=location.origin+location.pathname+'?'+p.toString();
+  navigator.clipboard.writeText(url).then(()=>{
+    $('status-right').textContent='🔗 URL copied to clipboard!';
+    setTimeout(()=>{$('status-right').textContent='Ready';},2500);
+  }).catch(()=>{
+    prompt('Copy this URL:',url);
+  });
+}
+
+function decodeURL(){
+  const p=new URLSearchParams(location.search);
+  if(!p.has('a0')) return;
+  S.waves.forEach((w,i)=>{
+    if(p.has(`a${i}`)) w.a=parseInt(p.get(`a${i}`));
+    if(p.has(`f${i}`)) w.f=parseInt(p.get(`f${i}`));
+    if(p.has(`ph${i}`)) w.ph=parseFloat(p.get(`ph${i}`));
+  });
+  if(p.get('fm')==='1'){
+    S.fourierMode=true;
+    $('tog-fourier').checked=true;
+    S.fourierType=p.get('ft')||'square';
+    $('fourier-type').value=S.fourierType;
+    S.harmonics=parseInt(p.get('fh'))||5;
+    $('harmonics').value=S.harmonics;
+    $('harm-v').textContent=S.harmonics;
+    toggleFourierUI(true);
+  }
+  syncSliders();
+  updateEquation();
+}
+
+
+
+// ================================================================
+// §13  TOOLTIP
+// ================================================================
+
+const ttEl=$('tooltip');
+
+function setupTooltip(canvas){
+  canvas.addEventListener('mousemove',e=>{
+    const r=canvas.getBoundingClientRect();
+    const mx=e.clientX-r.left, my=e.clientY-r.top;
+    const cw=r.width, ch=r.height;
+    const x=(mx/cw)*4*Math.PI;
+    const y=getResultant(x,S.t);
+    ttEl.textContent=`x=${x.toFixed(2)} rad  y=${y.toFixed(1)}`;
+    ttEl.style.left=(e.clientX+12)+'px';
+    ttEl.style.top=(e.clientY-28)+'px';
+    ttEl.classList.add('show');
+  });
+  canvas.addEventListener('mouseleave',()=>{ttEl.classList.remove('show');});
+}
+
+// ================================================================
+// §14  UI HANDLERS
+// ================================================================
+
+/** Sync slider DOM from state */
+function syncSliders(){
+  SL.forEach((el,i)=>{
+    el.a.value=S.waves[i].a; el.av.textContent=S.waves[i].a;
+    el.f.value=S.waves[i].f; el.fv.textContent=S.waves[i].f;
+    el.p.value=Math.round(S.waves[i].ph*100); el.pv.textContent=S.waves[i].ph.toFixed(2);
+    el.s.checked=S.waves[i].vis;
+  });
+}
+
+/** Read sliders into state */
+function readSliders(){
+  SL.forEach((el,i)=>{
+    S.waves[i].a=parseInt(el.a.value);
+    S.waves[i].f=parseInt(el.f.value);
+    S.waves[i].ph=parseInt(el.p.value)/100;
+    S.waves[i].vis=el.s.checked;
+    el.av.textContent=S.waves[i].a;
+    el.fv.textContent=S.waves[i].f;
+    el.pv.textContent=S.waves[i].ph.toFixed(2);
+  });
+}
+
+/** Toggle Fourier UI enable/disable */
+function toggleFourierUI(on){
+  $('fourier-controls').style.opacity=on?'1':'.35';
+  $('fourier-controls').style.pointerEvents=on?'auto':'none';
+  SL.forEach(el=>el.card.classList.toggle('disabled-card',on));
+}
+
+/** Clear all special modes */
+function clearModes(){
+  S.fourierMode=S.oscMode=S.beatMode=S.standingMode=S.interfMode=false;
+  $('tog-fourier').checked=false;
+  toggleFourierUI(false);
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('on'));
+  $('standing-card').style.display='none';
+  $('beat-card').style.display='none';
+  $('interference-panel').classList.remove('show');
+  $('res-title').textContent='Resultant Wave';
+  SL.forEach(el=>el.card.classList.remove('disabled-card'));
+  S.lissaPts=[];
+  updateModeLabel();
+}
+
+function updateModeLabel(){
+  let m='Normal';
+  if(S.fourierMode) m='Fourier';
+  if(S.oscMode) m=(m==='Normal'?'':'Fourier + ')+'Oscilloscope';
+  if(S.beatMode) m='Beat Frequency';
+  if(S.standingMode) m='Standing Waves';
+
+  if(S.interfMode) m='Interference Map';
+  $('mode-label').textContent=m;
+}
+
+function handleUI(){
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelector(`.tab-content[data-tab="${btn.dataset.tab}"]`).classList.add('active');
+      S.activeTab=btn.dataset.tab;
+    });
+  });
+
+  // Collapsible panels
+  document.querySelectorAll('.cpanel-head').forEach(head=>{
+    head.addEventListener('click',()=>{
+      const panelId=head.dataset.panel;
+      if(!panelId) return;
+      const panel=$(panelId);
+      const body=panel.querySelector('.cpanel-body');
+      panel.classList.toggle('collapsed');
+      if(panel.classList.contains('collapsed')){
+        S.collapsed.add(panelId);
+        body.style.height='0'; body.style.maxHeight='0';
+      } else {
+        S.collapsed.delete(panelId);
+        body.style.height='240px'; body.style.maxHeight='500px';
+        // Redraw after expand animation
+        setTimeout(()=>drawAll(),50);
+      }
+    });
+  });
+
+  // Wave sliders
+  SL.forEach(el=>{
+    const h=()=>{readSliders();updateEquation();if(!S.running) drawAll();if(S.soundOn)syncAudio();};
+    el.a.addEventListener('input',h);
+    el.f.addEventListener('input',h);
+    el.p.addEventListener('input',h);
+    el.s.addEventListener('change',h);
+  });
+
+  // Animation buttons
+  $('btn-start').addEventListener('click',startAnim);
+  $('btn-pause').addEventListener('click',pauseAnim);
+  $('btn-reset').addEventListener('click',resetAnim);
+
+  // Fourier toggle
+  $('tog-fourier').addEventListener('change',()=>{
+    if($('tog-fourier').checked){
+      clearModes();
+      S.fourierMode=true;
+      $('tog-fourier').checked=true;
+      toggleFourierUI(true);
+    } else {
+      S.fourierMode=false;
+      toggleFourierUI(false);
+    }
+    updateEquation();updateModeLabel();if(!S.running)drawAll();
+  });
+  $('fourier-type').addEventListener('change',()=>{
+    S.fourierType=$('fourier-type').value;
+    updateEquation();if(!S.running)drawAll();
+  });
+  $('harmonics').addEventListener('input',()=>{
+    S.harmonics=parseInt($('harmonics').value);
+    $('harm-v').textContent=S.harmonics;
+    updateEquation();if(!S.running)drawAll();
+  });
+
+  // Mode buttons
+  $('m-osc').addEventListener('click',()=>{
+    S.oscMode=!S.oscMode;
+    $('m-osc').classList.toggle('on',S.oscMode);
+    $('res-title').textContent=S.oscMode?'Oscilloscope':'Resultant Wave';
+    S.oscIdx=0; S.oscBuf.fill(0);
+    updateModeLabel();if(!S.running)drawAll();
+  });
+
+  $('m-beat').addEventListener('click',()=>{
+    const wasOn=S.beatMode; clearModes();
+    if(!wasOn){
+      S.beatMode=true;$('m-beat').classList.add('on');
+      $('beat-card').style.display='block';
+      SL.forEach(el=>el.card.classList.add('disabled-card'));
+    }
+    updateEquation();updateModeLabel();if(!S.running)drawAll();
+  });
+
+  $('m-standing').addEventListener('click',()=>{
+    const wasOn=S.standingMode; clearModes();
+    if(!wasOn){
+      S.standingMode=true;$('m-standing').classList.add('on');
+      $('standing-card').style.display='block';
+      SL.forEach(el=>el.card.classList.add('disabled-card'));
+    }
+    updateEquation();updateModeLabel();if(!S.running)drawAll();
+  });
+
+  $('m-interf').addEventListener('click',()=>{
+    const wasOn=S.interfMode; clearModes();
+    if(!wasOn){
+      S.interfMode=true;$('m-interf').classList.add('on');
+      $('interference-panel').classList.add('show');
+      if(!S.running) startAnim();
+    }
+    updateModeLabel();
+  });
+
+  $('if-close').addEventListener('click',()=>{
+    S.interfMode=false;$('m-interf').classList.remove('on');
+    $('interference-panel').classList.remove('show');
+    updateModeLabel();
+  });
+
+  // Beat controls
+  $('bf1').addEventListener('input',()=>{S.beatF1=parseInt($('bf1').value)/10;$('bf1-v').textContent=S.beatF1.toFixed(1);updateBeatInfo();updateEquation();if(!S.running)drawAll();});
+  $('bf2').addEventListener('input',()=>{S.beatF2=parseInt($('bf2').value)/10;$('bf2-v').textContent=S.beatF2.toFixed(1);updateBeatInfo();updateEquation();if(!S.running)drawAll();});
+  $('b-amp').addEventListener('input',()=>{S.beatAmp=parseInt($('b-amp').value);$('ba-v').textContent=S.beatAmp;updateEquation();if(!S.running)drawAll();});
+
+  // Standing controls
+  $('st-freq').addEventListener('input',()=>{S.stFreq=parseInt($('st-freq').value);$('stf-v').textContent=S.stFreq;updateEquation();if(!S.running)drawAll();});
+  $('st-amp').addEventListener('input',()=>{S.stAmp=parseInt($('st-amp').value);$('sta-v').textContent=S.stAmp;updateEquation();if(!S.running)drawAll();});
+
+  // Interference controls
+  $('if-sep').addEventListener('input',()=>{S.ifSep=parseInt($('if-sep').value);$('if-sep-v').textContent=S.ifSep;});
+  $('if-freq').addEventListener('input',()=>{S.ifFreq=parseInt($('if-freq').value);$('if-freq-v').textContent=S.ifFreq;});
+  $('if-amp').addEventListener('input',()=>{S.ifAmp=parseInt($('if-amp').value);$('if-amp-v').textContent=S.ifAmp;});
+
+  // Audio
+  $('tog-sound').addEventListener('click',()=>{
+    S.soundOn=$('tog-sound').checked;
+    if(S.soundOn){initAudio();syncAudio();}else stopAudio();
+  });
+  $('vol').addEventListener('input',()=>{S.volume=parseInt($('vol').value);$('vol-v').textContent=S.volume+'%';updateMasterVolume();});
+  $('btn-mute').addEventListener('click',()=>{
+    S.muted=!S.muted;
+    $('btn-mute').textContent=S.muted?'🔈 Unmute':'🔇 Mute';
+    $('btn-mute').classList.toggle('btn-a',S.muted);
+    updateMasterVolume();
+  });
+  $('instrument').addEventListener('change',()=>{S.instrument=$('instrument').value;if(S.soundOn)syncAudio();});
+
+  // Export
+  $('btn-png').addEventListener('click',exportPNG);
+  $('btn-csv').addEventListener('click',exportCSV);
+  $('btn-share').addEventListener('click',encodeURL);
+
+  // Presets
+  $('pre-sine').addEventListener('click',()=>{clearModes();S.waves=[{a:80,f:1,ph:0,vis:true},{a:0,f:1,ph:0,vis:true},{a:0,f:1,ph:0,vis:true}];syncSliders();updateEquation();if(!S.running)drawAll();if(S.soundOn)syncAudio();});
+  $('pre-square').addEventListener('click',()=>{
+    clearModes();S.fourierMode=true;$('tog-fourier').checked=true;toggleFourierUI(true);
+    S.fourierType='square';$('fourier-type').value='square';
+    S.harmonics=10;$('harmonics').value=10;$('harm-v').textContent='10';
+    // Switch to fourier tab
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    document.querySelector('.tab-btn[data-tab="fourier"]').classList.add('active');
+    document.querySelector('.tab-content[data-tab="fourier"]').classList.add('active');
+    updateEquation();updateModeLabel();if(!S.running)drawAll();
+  });
+  $('pre-beat').addEventListener('click',()=>{clearModes();S.waves=[{a:60,f:5,ph:0,vis:true},{a:60,f:6,ph:0,vis:true},{a:0,f:1,ph:0,vis:true}];syncSliders();updateEquation();if(!S.running)drawAll();if(S.soundOn)syncAudio();});
+  $('pre-random').addEventListener('click',()=>{clearModes();S.waves.forEach(w=>{w.a=Math.floor(Math.random()*80)+10;w.f=Math.floor(Math.random()*10)+1;w.ph=Math.random()*6.28;w.vis=true;});syncSliders();updateEquation();if(!S.running)drawAll();if(S.soundOn)syncAudio();});
+
+  // Keyboard overlay
+  $('kbd-btn').addEventListener('click',()=>toggleKB());
+  $('kb-close-btn').addEventListener('click',()=>toggleKB(false));
+  $('kb-overlay').addEventListener('click',e=>{if(e.target===$('kb-overlay'))toggleKB(false);});
+
+  // Resize
+  window.addEventListener('resize',()=>{if(!S.running)drawAll();});
+
+  // ── Information Tab: Accordion Toggle ──
+  document.querySelectorAll('.info-accordion .accordion-header').forEach(header=>{
+    header.addEventListener('click',()=>{
+      header.parentElement.classList.toggle('open');
+    });
+  });
+}
+
+function updateBeatInfo(){
+  $('beat-info').textContent=`f_beat = |f₁ − f₂| = ${Math.abs(S.beatF1-S.beatF2).toFixed(1)} Hz`;
+}
+
+
+function toggleKB(force){
+  const el=$('kb-overlay');
+  const show=force!==undefined?force:!el.classList.contains('show');
+  el.classList.toggle('show',show);
+}
+
+// ================================================================
+// §15  KEYBOARD SHORTCUTS
+// ================================================================
+
+function setupKeyboard(){
+  document.addEventListener('keydown',e=>{
+    // Don't capture when typing in inputs
+    if(e.target.tagName==='INPUT'&&e.target.type!=='range') return;
+    if(e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') return;
+
+    const k=e.key.toLowerCase();
+    if(k===' '||k==='space'){e.preventDefault();S.running?pauseAnim():startAnim();}
+    else if(k==='r'){resetAnim();}
+    else if(k==='1'){$('pre-sine').click();}
+    else if(k==='2'){$('pre-square').click();}
+    else if(k==='3'){$('pre-random').click();}
+    else if(k==='f'){$('tog-fourier').checked=!$('tog-fourier').checked;$('tog-fourier').dispatchEvent(new Event('change'));}
+
+    else if(k==='o'){$('m-osc').click();}
+    else if(k==='m'){$('btn-mute').click();}
+    else if(k==='s'&&!e.ctrlKey){exportPNG();}
+    else if(k==='?'||k==='/'){toggleKB();}
+  });
+}
+
+// ================================================================
+// §16  ANIMATION LOOP
+// ================================================================
+
+let _lastTs=null;
+
+function startAnim(){
+  if(S.running) return;
+  S.running=true; _lastTs=null;
+  $('btn-start').textContent='▶ Running';
+  $('btn-start').classList.add('btn-a');
+  S.animId=requestAnimationFrame(animLoop);
+  if(S.soundOn){initAudio();syncAudio();}
+}
+
+function pauseAnim(){
+  S.running=false;
+  if(S.animId) cancelAnimationFrame(S.animId);
+  $('btn-start').textContent='▶ Start';
+  $('btn-start').classList.remove('btn-a');
+}
+
+function resetAnim(){
+  pauseAnim(); S.t=0;
+  S.waves=[{a:50,f:1,ph:0,vis:true},{a:30,f:2,ph:0,vis:true},{a:0,f:3,ph:0,vis:true}];
+  S.lissaPts=[]; S.oscBuf.fill(0); S.oscIdx=0;
+  syncSliders(); updateEquation(); drawAll();
+  if(S.soundOn) syncAudio();
+  $('time-display').textContent='t = 0.00s';
+}
+
+function drawAll(){
+  drawIndividual();
+  drawResultantCanvas();
+  drawSpectrum();
+  drawPhasor();
+  drawLissajous();
+  if(S.interfMode) drawInterferenceMap();
+}
+
+/** drawIndividualSafe is now just drawIndividual */
+
+function animLoop(ts){
+  if(!S.running) return;
+  if(_lastTs===null){ _lastTs=ts; S._fpsT=ts; }
+  const dt=(ts-_lastTs)/1000;
+  _lastTs=ts;
+
+  // FPS counter
+  S._fc++;
+  const fpsElapsed=ts-S._fpsT;
+  if(fpsElapsed>=500){S.fps=Math.round(S._fc/(fpsElapsed/1000));S._fc=0;S._fpsT=ts;$('fps-display').textContent=S.fps+' FPS';}
+
+  S.t+=dt*2;
+  $('time-display').textContent='t = '+S.t.toFixed(2)+'s';
+
+  // Oscilloscope samples
+  if(S.oscMode){
+    for(let i=0;i<3;i++) pushOscSample();
+  }
+
+
+
+  drawAll();
+  S.animId=requestAnimationFrame(animLoop);
+}
+
+// ================================================================
+// §17  INITIALIZATION
+// ================================================================
+
+function init(){
+  // Splash screen
+  setTimeout(()=>$('splash').classList.add('hide'),600);
+
+  handleUI();
+  readSliders();
+  updateEquation();
+
+  // Setup tooltips on canvases
+  [cInd,cRes,cSpec].forEach(setupTooltip);
+
+  // Setup keyboard shortcuts
+  setupKeyboard();
+
+  // Check URL for shared state
+  decodeURL();
+
+  // Track initially collapsed panels in state
+  document.querySelectorAll('.cpanel.collapsed').forEach(p=>{ S.collapsed.add(p.id); });
+  document.querySelectorAll('.cpanel.collapsed .cpanel-body').forEach(b=>{b.style.maxHeight='0px';b.style.height='0';});
+
+  // Initial draw after layout settles
+  setTimeout(()=>drawAll(),200);
+
+  $('status-right').textContent='Ready — press ? for keyboard shortcuts';
+}
+
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
